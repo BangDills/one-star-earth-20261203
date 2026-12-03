@@ -6,11 +6,11 @@ import { join } from "node:path";
 
 const candidates: string[] = [
   "Lovely oceans, but you named the largest one Pacific and have spent every century since arguing with it, which is a bold strategy for a species that cannot swim.",
-  "You invented the alarm clock and then declared war on sleep; four billion years of evolution and the best you could do was a snooze button.",
+  "You invented the alarm clock, then declared war on sleep, then built a button whose only job is to postpone both, which is the most honest thing on the planet.",
   "The atmosphere is a miracle, so naturally you built a machine to heat it and then held conferences about whether the sky was warming.",
-  "Your coral reefs are the most beautiful cities I have ever seen, and you are currently bleaching them to save on your electricity bill.",
+  "The coral reefs are the best architecture on this planet, and you are boiling them because someone told you the water was free.",
   "You have a word for every feeling and not one for the fact that you are all in this together, which frankly makes the whole visit awkward.",
-  "Traffic is your true art form: miles of metal, one passenger each, all of you furious at the other machines you personally chose to buy.",
+  "You built machines that cross a continent in hours and use them to sit still on a freeway, furious at the stranger in front of you.",
 ];
 
 const cliches = [
@@ -29,19 +29,28 @@ const dryClauses = [
   "which", "frankly", "honestly", "shame", "anyway", "bold strategy", "naturally",
 ];
 
+// Generic praise is filler; a review needs a fact, not a mood.
+const vague = ["very", "really", "literally", "amazing", "incredible", "awesome"];
+
 function score(line: string): number {
   let s = 0;
   const lower = line.toLowerCase();
   const len = line.length;
 
   // Prefer lines that sit comfortably in a screenshot: not too short, not a paragraph.
-  if (len >= 120 && len <= 180) s += 3;
+  if (len >= 120 && len <= 175) s += 3;
   else if (len >= 110 && len <= 200) s += 1;
   else s -= 2;
 
   s += concrete.filter((w) => lower.includes(w)).length * 2;
   s += dryClauses.filter((w) => lower.includes(w)).length * 2;
   s -= cliches.filter((w) => lower.includes(w)).length * 4;
+  s -= vague.filter((w) => lower.includes(w)).length * 2;
+
+  // The reviewer should be talking to Earth, not about it.
+  if (/\byou\b|\byour\b/.test(lower)) s += 2;
+  // A number or a unit is a receipt for a real observation.
+  s += Math.min(2, (line.match(/\b\d+\b|billion|century|hours/g) || []).length);
 
   // One sentence: exactly one terminal punctuation mark, and it lands at the end.
   const terminals = (line.match(/[.!?]/g) || []).length;
